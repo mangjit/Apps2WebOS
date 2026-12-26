@@ -161,6 +161,27 @@ public partial class TvSetupPage : ContentPage
         await DisplayAlert("Saved", "Patch options will be applied to future .ipk installations.", "OK");
     }
 
+    private async void OnAddRepoClicked(object? sender, EventArgs e)
+    {
+        var url = RepoUrlEntry.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url, UriKind.Absolute, out _))
+        {
+            await DisplayAlert("Invalid URL", "Enter a valid Homebrew repo URL (e.g. https://.../apps.json).", "OK");
+            return;
+        }
+
+        await _session.AddHomebrewRepoAsync(new HomebrewRepoSource
+        {
+            Name = string.IsNullOrWhiteSpace(RepoNameEntry.Text) ? new Uri(url).Host : RepoNameEntry.Text.Trim(),
+            Url = url,
+            Enabled = true
+        });
+
+        RepoNameEntry.Text = string.Empty;
+        RepoUrlEntry.Text = string.Empty;
+        await DisplayAlert("Repo Added", "Tap Refresh on the Catalog tab to load apps from this repository.", "OK");
+    }
+
     private async void OnAddSourceClicked(object? sender, EventArgs e)
     {
         var repo = SourceRepoEntry.Text?.Trim();

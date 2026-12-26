@@ -27,6 +27,7 @@ public sealed class MobileSessionState
     private bool _loaded;
 
     public List<WebOsDevice> SavedDevices { get; } = [];
+    public List<HomebrewRepoSource> HomebrewRepos { get; } = [];
     public List<UserGitHubSource> CustomSources { get; } = [];
     public List<InstalledApp> CachedInstalledApps { get; } = [];
     public PackagePatchOptions DefaultPatchOptions { get; } = new();
@@ -46,6 +47,10 @@ public sealed class MobileSessionState
         var devices = await _store.LoadDevicesAsync(ct);
         SavedDevices.Clear();
         SavedDevices.AddRange(devices);
+
+        var repos = await _store.LoadHomebrewReposAsync(ct);
+        HomebrewRepos.Clear();
+        HomebrewRepos.AddRange(repos);
 
         var sources = await _store.LoadCustomSourcesAsync(ct);
         CustomSources.Clear();
@@ -90,6 +95,14 @@ public sealed class MobileSessionState
             ActiveDevice = SavedDevices.FirstOrDefault();
 
         await _store.SaveDevicesAsync(SavedDevices, ct);
+        StateChanged?.Invoke();
+    }
+
+    public async Task AddHomebrewRepoAsync(HomebrewRepoSource repo, CancellationToken ct = default)
+    {
+        await EnsureLoadedAsync(ct);
+        HomebrewRepos.Add(repo);
+        await _store.SaveHomebrewReposAsync(HomebrewRepos, ct);
         StateChanged?.Invoke();
     }
 

@@ -50,6 +50,18 @@
         <Button Grid.Column="2" Text="Stop" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="STOP" />
       </Grid>
 
+      <!-- Magic Remote Touchpad -->
+      <Border Style="{StaticResource CardBorderStyle}" HeightRequest="130">
+        <Border.GestureRecognizers>
+          <PanGestureRecognizer PanUpdated="OnTouchpadPanUpdated" />
+          <TapGestureRecognizer Tapped="OnTouchpadTapped" />
+        </Border.GestureRecognizers>
+        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="4">
+          <Label Text="Magic Remote Touchpad" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+          <Label Text="Drag to move TV cursor • Tap to click" TextColor="{StaticResource TextSecondary}" FontSize="12" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+      </Border>
+
       <!-- Live Keyboard Input -->
       <Border Style="{StaticResource CardBorderStyle}">
         <VerticalStackLayout Spacing="8">

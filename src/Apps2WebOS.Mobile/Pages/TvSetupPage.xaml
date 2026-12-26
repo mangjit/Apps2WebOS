@@ -62,10 +62,21 @@
         </VerticalStackLayout>
       </Border>
 
+      <!-- Add Custom Homebrew Repo URL -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="4. Add Custom Homebrew Repo (apps.json)" FontSize="15" FontAttributes="Bold" />
+          <Label Text="Built-in: webOS Homebrew Repo + Awesome webOS (200+ apps)." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <Entry x:Name="RepoNameEntry" Placeholder="Repo Name (e.g. My Community Repo)" />
+          <Entry x:Name="RepoUrlEntry" Placeholder="https://.../apps.json" Keyboard="Url" />
+          <Button Text="Add Homebrew Repo" Style="{StaticResource SecondaryButton}" Clicked="OnAddRepoClicked" />
+        </VerticalStackLayout>
+      </Border>
+
       <!-- Add Custom GitHub Source -->
       <Border Style="{StaticResource CardBorderStyle}">
         <VerticalStackLayout Spacing="8">
-          <Label Text="4. Add Custom GitHub .ipk Source" FontSize="15" FontAttributes="Bold" />
+          <Label Text="5. Add Custom GitHub .ipk Source" FontSize="15" FontAttributes="Bold" />
           <Entry x:Name="SourceNameEntry" Placeholder="Display Name (e.g. Jellyfin Nightly)" />
           <Entry x:Name="SourceRepoEntry" Placeholder="GitHub owner/repo (e.g. jellyfin/jellyfin-webos)" />
           <Button Text="Add GitHub Source" Style="{StaticResource SecondaryButton}" Clicked="OnAddSourceClicked" />
@@ -75,11 +86,11 @@
       <!-- LG Developer Mode Quick Guide -->
       <Border Style="{StaticResource CardBorderStyle}">
         <VerticalStackLayout Spacing="4">
-          <Label Text="LG Developer Mode Quick Guide" FontSize="14" FontAttributes="Bold" />
+          <Label Text="LG Developer Mode Quick Guide (No Root Required!)" FontSize="14" FontAttributes="Bold" />
           <Label Text="1. Install 'Developer Mode' from the LG Content Store on your TV." TextColor="{StaticResource TextSecondary}" FontSize="12" />
           <Label Text="2. Sign in with a free LG Developer account and toggle Dev Mode Status ON (TV reboots)." TextColor="{StaticResource TextSecondary}" FontSize="12" />
           <Label Text="3. Re-open Developer Mode app, toggle 'Key Server' ON, and enter the 6-character Passphrase above." TextColor="{StaticResource TextSecondary}" FontSize="12" />
-          <Label Text="4. Tip: Install 'Homebrew Channel' from the Catalog tab to manage apps directly on your TV." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <Label Text="4. Tip: Install 'Homebrew Channel' or 'lg-devmode-forever' (no root) from the Catalog tab to manage apps and keep Dev Mode renewed automatically." TextColor="{StaticResource TextSecondary}" FontSize="12" />
         </VerticalStackLayout>
       </Border>
 

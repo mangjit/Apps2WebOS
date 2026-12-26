@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Apps2WebOS.Core.Models;
 
@@ -6,7 +8,7 @@ namespace Apps2WebOS.Core.Catalog;
 public sealed class WebOsCatalogService
 {
     private readonly HttpClient _http;
-    private readonly string? _cachePath;
+    private readonly string? _cacheDir;
 
     public WebOsCatalogService(HttpClient? http = null, string? cacheDirectory = null)
     {
@@ -17,19 +19,23 @@ public sealed class WebOsCatalogService
         if (!string.IsNullOrWhiteSpace(cacheDirectory))
         {
             Directory.CreateDirectory(cacheDirectory);
-            _cachePath = Path.Combine(cacheDirectory, "webosbrew-catalog-cache.json");
+            _cacheDir = cacheDirectory;
         }
     }
 
     public async Task<IReadOnlyList<AppCatalogEntry>> LoadCatalogAsync(
+        IEnumerable<HomebrewRepoSource>? homebrewRepos = null,
         IEnumerable<UserGitHubSource>? customGitHubSources = null,
         IReadOnlyList<InstalledApp>? installedApps = null,
         CancellationToken ct = default)
     {
+        var repos = (homebrewRepos ?? DefaultHomebrewRepos()).Where(r => r.Enabled && !string.IsNullOrWhiteSpace(r.Url)).ToList();
         var entries = new List<AppCatalogEntry>();
 
-        var brewEntries = await FetchWebOsBrewAsync(ct).ConfigureAwait(false);
-        entries.AddRange(brewEntries);
+        var repoTasks = repos.Select(r => FetchHomebrewRepoSafeAsync(r, ct)).ToList();
+        var repoResults = await Task.WhenAll(repoTasks).ConfigureAwait(false);
+        foreach (var batch in repoResults)
+            entries.AddRange(batch);
 
         if (customGitHubSources is not null)
         {
@@ -47,27 +53,51 @@ public sealed class WebOsCatalogService
             }
         }
 
+        // Deduplicate by (Id + DownloadUrl) while preserving multi-variant packages (e.g. Nuvio 4K/8K vs Full HD)
+        var deduped = entries
+            .GroupBy(e => $"{e.Id}|{e.DownloadUrl}", StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
+            .ToList();
+
         if (installedApps is not null && installedApps.Count > 0)
         {
             var installedMap = installedApps
                 .GroupBy(a => a.Id, StringComparer.OrdinalIgnoreCase)
                 .ToDictionary(g => g.Key, g => g.First().Version, StringComparer.OrdinalIgnoreCase);
 
-            foreach (var entry in entries)
+            foreach (var entry in deduped)
             {
                 if (installedMap.TryGetValue(entry.Id, out var ver))
                     entry.InstalledVersion = ver;
             }
         }
 
-        return entries
+        return deduped
             .OrderByDescending(e => e.HasUpdate)
-            .ThenBy(e => e.RootRequired)
+            .ThenBy(e => e.RootRequirement)
             .ThenBy(e => e.Title, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
-    public static IReadOnlyList<AppCatalogEntry> ParseWebOsBrewJson(string json)
+    public static List<HomebrewRepoSource> DefaultHomebrewRepos() =>
+    [
+        new HomebrewRepoSource
+        {
+            Id = "webosbrew-official",
+            Name = "webOS Homebrew Repo",
+            Url = WebOsConstants.Endpoints.WebOsBrewRepoUrl,
+            Enabled = true
+        },
+        new HomebrewRepoSource
+        {
+            Id = "awesome-webos",
+            Name = "Awesome webOS Catalog",
+            Url = WebOsConstants.Endpoints.AwesomeWebOsRepoUrl,
+            Enabled = true
+        }
+    ];
+
+    public static IReadOnlyList<AppCatalogEntry> ParseWebOsBrewJson(string json, string providerName = "webOS Homebrew Repo")
     {
         var repo = JsonSerializer.Deserialize<WebOsBrewRepositoryResponse>(json);
         if (repo?.Packages is null) return [];
@@ -79,57 +109,74 @@ public sealed class WebOsCatalogService
             var ipkUrl = m?.IpkUrl;
             if (string.IsNullOrWhiteSpace(ipkUrl)) continue;
 
-            var id = !string.IsNullOrWhiteSpace(m?.Id) ? m.Id : pkg.Id;
-            var title = !string.IsNullOrWhiteSpace(m?.Title) ? m.Title : pkg.Title;
+            var id = !string.IsNullOrWhiteSpace(pkg.Id) ? pkg.Id : (m?.Id ?? string.Empty);
+            // Prefer outer package title because multi-variant entries put the variant in outer title (e.g. "Nuvio (4K/8K)")
+            var title = !string.IsNullOrWhiteSpace(pkg.Title) ? pkg.Title : (m?.Title ?? id);
+            var desc = !string.IsNullOrWhiteSpace(pkg.ShortDescription)
+                ? pkg.ShortDescription
+                : (m?.AppDescription ?? string.Empty);
+
+            var category = !string.IsNullOrWhiteSpace(pkg.Category)
+                ? NormalizeCategory(pkg.Category)
+                : InferCategory(id, title, desc);
 
             list.Add(new AppCatalogEntry
             {
                 Id = id,
                 Title = title,
+                Variant = pkg.Variant,
                 Version = m?.Version ?? string.Empty,
-                Description = m?.AppDescription ?? string.Empty,
-                Category = InferCategory(id, title, m?.AppDescription),
+                Description = desc,
+                Category = category,
                 Type = m?.Type ?? "web",
-                IconUrl = m?.IconUri ?? pkg.IconUri,
+                IconUrl = pkg.IconUri ?? m?.IconUri,
                 SourceUrl = m?.SourceUrl,
                 DownloadUrl = ipkUrl,
                 ExpectedSha256 = m?.IpkHash?.Sha256,
                 PackageSizeBytes = m?.IpkSize,
-                RootRequired = m?.RootRequired == true,
-                ProviderName = "webOS Homebrew Repo"
+                RootRequirement = m?.GetRootRequirement() ?? RootRequirement.None,
+                ProviderName = providerName
             });
         }
 
         return list;
     }
 
-    private async Task<IReadOnlyList<AppCatalogEntry>> FetchWebOsBrewAsync(CancellationToken ct)
+    private async Task<IReadOnlyList<AppCatalogEntry>> FetchHomebrewRepoSafeAsync(HomebrewRepoSource repo, CancellationToken ct)
     {
+        var cachePath = _cacheDir is not null
+            ? Path.Combine(_cacheDir, $"repo_{HashKey(repo.Url)}.json")
+            : null;
+
         try
         {
             var allEntries = new List<AppCatalogEntry>();
-            string? nextUrl = WebOsConstants.Endpoints.WebOsBrewRepoUrl;
+            string? nextUrl = repo.Url;
             var pageGuard = 0;
 
             while (!string.IsNullOrWhiteSpace(nextUrl) && pageGuard++ < 10)
             {
                 var json = await _http.GetStringAsync(nextUrl, ct).ConfigureAwait(false);
-                if (pageGuard == 1 && _cachePath is not null)
+                if (pageGuard == 1 && cachePath is not null)
                 {
-                    try { await File.WriteAllTextAsync(_cachePath, json, ct).ConfigureAwait(false); } catch { }
+                    try { await File.WriteAllTextAsync(cachePath, json, ct).ConfigureAwait(false); } catch { }
                 }
 
-                allEntries.AddRange(ParseWebOsBrewJson(json));
+                allEntries.AddRange(ParseWebOsBrewJson(json, repo.Name));
                 var parsed = JsonSerializer.Deserialize<WebOsBrewRepositoryResponse>(json);
                 nextUrl = parsed?.Paging?.NextUrl;
             }
 
             return allEntries;
         }
-        catch when (_cachePath is not null && File.Exists(_cachePath))
+        catch when (cachePath is not null && File.Exists(cachePath))
         {
-            var cached = await File.ReadAllTextAsync(_cachePath, ct).ConfigureAwait(false);
-            return ParseWebOsBrewJson(cached);
+            var cached = await File.ReadAllTextAsync(cachePath, ct).ConfigureAwait(false);
+            return ParseWebOsBrewJson(cached, repo.Name);
+        }
+        catch
+        {
+            return [];
         }
     }
 
@@ -173,6 +220,7 @@ public sealed class WebOsCatalogService
                     DownloadUrl = dl,
                     SourceUrl = htmlUrl,
                     PackageSizeBytes = size,
+                    RootRequirement = RootRequirement.None,
                     ProviderName = $"GitHub: {source.OwnerRepo}"
                 });
             }
@@ -183,6 +231,20 @@ public sealed class WebOsCatalogService
         return results;
     }
 
+    private static string NormalizeCategory(string raw) => raw.Trim().ToLowerInvariant() switch
+    {
+        "multimedia" or "media" or "video" => "Media",
+        "streaming" => "Streaming",
+        "game" or "games" or "gaming" => "Gaming",
+        "amblight" or "ambilight" or "lighting" => "Ambilight",
+        "screensaver" or "screensavers" => "Screensavers",
+        "utility" or "utilities" => "Utilities",
+        "launcher" or "launchers" => "Launchers",
+        "internet" or "browser" or "browsers" => "Browsers",
+        "system" => "System",
+        _ => "Community"
+    };
+
     private static string InferCategory(string id, string title, string? desc)
     {
         var text = $"{id} {title} {desc}".ToLowerInvariant();
@@ -192,8 +254,13 @@ public sealed class WebOsCatalogService
             return "Streaming";
         if (text.Contains("moonlight") || text.Contains("retroarch") || text.Contains("doom") || text.Contains("game") || text.Contains("2048"))
             return "Gaming";
-        if (text.Contains("homebrew") || text.Contains("hbchannel") || text.Contains("piccap") || text.Contains("hyperion") || text.Contains("root"))
+        if (text.Contains("piccap") || text.Contains("hyperion") || text.Contains("ambilight"))
+            return "Ambilight";
+        if (text.Contains("homebrew") || text.Contains("hbchannel") || text.Contains("devmode") || text.Contains("root"))
             return "System";
-        return "Community";
+        return "Utilities";
     }
+
+    private static string HashKey(string input) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input)))[..12].ToLowerInvariant();
 }

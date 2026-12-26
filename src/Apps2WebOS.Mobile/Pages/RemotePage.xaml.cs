@@ -8,6 +8,8 @@ public partial class RemotePage : ContentPage
     private readonly MobileSessionState _session;
     private readonly WebOsSsapClient _remote;
     private bool _muted;
+    private double _lastPanX;
+    private double _lastPanY;
 
     public RemotePage(MobileSessionState session, WebOsSsapClient remote)
     {
@@ -112,6 +114,32 @@ public partial class RemotePage : ContentPage
 
     private async void OnSendEnterClicked(object? sender, EventArgs e) =>
         await RunRemoteCommandAsync(() => _remote.SendEnterKeyAsync());
+
+    private async void OnTouchpadPanUpdated(object? sender, PanUpdatedEventArgs e)
+    {
+        if (!_remote.IsConnected) return;
+
+        switch (e.StatusType)
+        {
+            case GestureStatus.Started:
+                _lastPanX = 0;
+                _lastPanY = 0;
+                break;
+            case GestureStatus.Running:
+                var dx = (int)Math.Round((e.TotalX - _lastPanX) * 2.2);
+                var dy = (int)Math.Round((e.TotalY - _lastPanY) * 2.2);
+                _lastPanX = e.TotalX;
+                _lastPanY = e.TotalY;
+                if (dx != 0 || dy != 0)
+                {
+                    try { await _remote.MoveCursorAsync(dx, dy); } catch { }
+                }
+                break;
+        }
+    }
+
+    private async void OnTouchpadTapped(object? sender, TappedEventArgs e) =>
+        await RunRemoteCommandAsync(() => _remote.ClickPointerAsync());
 
     private async Task RunRemoteCommandAsync(Func<Task> action)
     {

@@ -188,6 +188,26 @@ public sealed class WebOsSsapClient : IAsyncDisposable
         await SendRawAsync(pointer, msg, ct).ConfigureAwait(false);
     }
 
+    public async Task MoveCursorAsync(int dx, int dy, bool drag = false, CancellationToken ct = default)
+    {
+        var pointer = await EnsurePointerSocketAsync(ct).ConfigureAwait(false);
+        var msg = $"type:move\ndx:{dx}\ndy:{dy}\ndown:{(drag ? 1 : 0)}\n\n";
+        await SendRawAsync(pointer, msg, ct).ConfigureAwait(false);
+    }
+
+    public async Task ClickPointerAsync(CancellationToken ct = default)
+    {
+        var pointer = await EnsurePointerSocketAsync(ct).ConfigureAwait(false);
+        await SendRawAsync(pointer, "type:click\n\n", ct).ConfigureAwait(false);
+    }
+
+    public async Task ScrollPointerAsync(int dx, int dy, CancellationToken ct = default)
+    {
+        var pointer = await EnsurePointerSocketAsync(ct).ConfigureAwait(false);
+        var msg = $"type:scroll\ndx:{dx}\ndy:{dy}\n\n";
+        await SendRawAsync(pointer, msg, ct).ConfigureAwait(false);
+    }
+
     public Task InsertTextAsync(string text, bool replace = false, CancellationToken ct = default) =>
         RequestAsync("ssap://com.webos.service.ime/insertText", new { text, replace = replace ? 1 : 0 }, ct);
 

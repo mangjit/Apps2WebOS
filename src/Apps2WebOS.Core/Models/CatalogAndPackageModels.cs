@@ -1,6 +1,22 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Apps2WebOS.Core.Models;
+
+public enum RootRequirement
+{
+    None,
+    Optional,
+    Required
+}
+
+public sealed class HomebrewRepoSource
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Name { get; set; } = string.Empty;
+    public string Url { get; set; } = string.Empty;
+    public bool Enabled { get; set; } = true;
+}
 
 public sealed class WebOsBrewRepositoryResponse
 {
@@ -40,6 +56,15 @@ public sealed class WebOsBrewPackage
     [JsonPropertyName("iconUri")]
     public string? IconUri { get; set; }
 
+    [JsonPropertyName("category")]
+    public string? Category { get; set; }
+
+    [JsonPropertyName("shortDescription")]
+    public string? ShortDescription { get; set; }
+
+    [JsonPropertyName("variant")]
+    public string? Variant { get; set; }
+
     [JsonPropertyName("manifestUrl")]
     public string? ManifestUrl { get; set; }
 
@@ -70,8 +95,11 @@ public sealed class WebOsBrewManifest
     [JsonPropertyName("sourceUrl")]
     public string? SourceUrl { get; set; }
 
+    /// <summary>
+    /// Polymorphic across repos: boolean (true/false), null, or string ("optional").
+    /// </summary>
     [JsonPropertyName("rootRequired")]
-    public bool? RootRequired { get; set; }
+    public JsonElement? RootRequiredRaw { get; set; }
 
     [JsonPropertyName("ipkUrl")]
     public string? IpkUrl { get; set; }
@@ -81,6 +109,23 @@ public sealed class WebOsBrewManifest
 
     [JsonPropertyName("ipkHash")]
     public WebOsBrewHash? IpkHash { get; set; }
+
+    public RootRequirement GetRootRequirement()
+    {
+        if (RootRequiredRaw is not { } el) return RootRequirement.None;
+        return el.ValueKind switch
+        {
+            JsonValueKind.True => RootRequirement.Required,
+            JsonValueKind.False => RootRequirement.None,
+            JsonValueKind.String => el.GetString()?.Trim().ToLowerInvariant() switch
+            {
+                "true" or "required" or "yes" => RootRequirement.Required,
+                "optional" => RootRequirement.Optional,
+                _ => RootRequirement.None
+            },
+            _ => RootRequirement.None
+        };
+    }
 }
 
 public sealed class WebOsBrewHash
@@ -93,6 +138,7 @@ public sealed class AppCatalogEntry
 {
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
+    public string? Variant { get; set; }
     public string Version { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Category { get; set; } = "Community";
@@ -102,9 +148,38 @@ public sealed class AppCatalogEntry
     public string DownloadUrl { get; set; } = string.Empty;
     public string? ExpectedSha256 { get; set; }
     public long? PackageSizeBytes { get; set; }
-    public bool RootRequired { get; set; }
+    public RootRequirement RootRequirement { get; set; } = RootRequirement.None;
     public string ProviderName { get; set; } = "webOS Homebrew Repo";
     public string? InstalledVersion { get; set; }
+
+    [JsonIgnore]
+    public bool RootRequired => RootRequirement == RootRequirement.Required;
+
+    [JsonIgnore]
+    public bool IsNative => string.Equals(Type, "native", StringComparison.OrdinalIgnoreCase);
+
+    [JsonIgnore]
+    public string TypeBadge => IsNative ? "Native" : "Web";
+
+    [JsonIgnore]
+    public string RootBadge => RootRequirement switch
+    {
+        RootRequirement.Required => "Root Only",
+        RootRequirement.Optional => "Root Optional",
+        _ => "No Root"
+    };
+
+    [JsonIgnore]
+    public string MetaSummary
+    {
+        get
+        {
+            var parts = new List<string> { Category, TypeBadge, RootBadge };
+            if (!string.IsNullOrWhiteSpace(Version)) parts.Add($"v{Version}");
+            if (!string.IsNullOrWhiteSpace(Variant)) parts.Add(Variant);
+            return string.Join(" • ", parts);
+        }
+    }
 
     [JsonIgnore]
     public bool IsInstalled => !string.IsNullOrWhiteSpace(InstalledVersion);
@@ -117,16 +192,16 @@ public sealed class AppCatalogEntry
 
     [JsonIgnore]
     public string StatusBadge =>
-        HasUpdate ? $"Update ({InstalledVersion} -> {Version})" :
-        IsInstalled ? $"Installed ({InstalledVersion})" :
-        RootRequired ? "Root Required" : "Install";
+        HasUpdate ? "Update" :
+        IsInstalled ? "Reinstall" :
+        RootRequired ? "Root Only" : "Install";
 }
 
 public sealed class UserGitHubSource
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string DisplayName { get; set; } = string.Empty;
-    public string OwnerRepo { get; set; } = string.Empty; // e.g. "jellyfin/jellyfin-webos"
+    public string OwnerRepo { get; set; } = string.Empty;
     public string Category { get; set; } = "Custom";
 }
 

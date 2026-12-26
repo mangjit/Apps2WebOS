@@ -15,6 +15,7 @@ public static class WebOsConstants
     public static class Endpoints
     {
         public const string WebOsBrewRepoUrl = "https://repo.webosbrew.org/api/apps.json";
+        public const string AwesomeWebOsRepoUrl = "https://tolgakurtuluss.github.io/awesome-webos/apps.json";
         public const string DevModeResetUrlTemplate = "https://developer.lge.com/secure/ResetDevModeSession.dev?sessionToken={0}";
         public const string DevModeKeyPath = "/webos_rsa";
         public const string SsdpMulticastAddress = "239.255.255.250";

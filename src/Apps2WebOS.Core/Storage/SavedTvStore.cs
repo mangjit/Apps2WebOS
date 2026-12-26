@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Apps2WebOS.Core.Catalog;
 using Apps2WebOS.Core.Models;
 
 namespace Apps2WebOS.Core.Storage;
@@ -8,12 +9,28 @@ public sealed class SavedTvStore
     private static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
     private readonly string _devicesPath;
     private readonly string _sourcesPath;
+    private readonly string _reposPath;
 
     public SavedTvStore(string appDataDirectory)
     {
         Directory.CreateDirectory(appDataDirectory);
         _devicesPath = Path.Combine(appDataDirectory, "webos-tvs.json");
         _sourcesPath = Path.Combine(appDataDirectory, "custom-sources.json");
+        _reposPath = Path.Combine(appDataDirectory, "homebrew-repos.json");
+    }
+
+    public async Task<List<HomebrewRepoSource>> LoadHomebrewReposAsync(CancellationToken ct = default)
+    {
+        if (!File.Exists(_reposPath)) return WebOsCatalogService.DefaultHomebrewRepos();
+        var json = await File.ReadAllTextAsync(_reposPath, ct).ConfigureAwait(false);
+        var loaded = JsonSerializer.Deserialize<List<HomebrewRepoSource>>(json);
+        return loaded is { Count: > 0 } ? loaded : WebOsCatalogService.DefaultHomebrewRepos();
+    }
+
+    public async Task SaveHomebrewReposAsync(IEnumerable<HomebrewRepoSource> repos, CancellationToken ct = default)
+    {
+        var json = JsonSerializer.Serialize(repos.ToList(), JsonOpts);
+        await File.WriteAllTextAsync(_reposPath, json, ct).ConfigureAwait(false);
     }
 
     public async Task<List<WebOsDevice>> LoadDevicesAsync(CancellationToken ct = default)

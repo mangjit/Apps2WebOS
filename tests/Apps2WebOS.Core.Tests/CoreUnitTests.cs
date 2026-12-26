@@ -1,6 +1,7 @@
 using System.Text;
 using Apps2WebOS.Core.Catalog;
 using Apps2WebOS.Core.Interfaces;
+using Apps2WebOS.Core.Models;
 using Apps2WebOS.Core.Packaging;
 using Apps2WebOS.Core.Remote;
 using Xunit;
@@ -111,6 +112,76 @@ public class CoreUnitTests
         Assert.Equal("Media", entries[0].Category);
         Assert.Equal("abc123", entries[0].ExpectedSha256);
         Assert.False(entries[0].RootRequired);
+    }
+
+    [Fact]
+    public void WebOsCatalogService_ParsesAwesomeWebOsPolymorphicRootAndVariants()
+    {
+        const string sampleJson = """
+        {
+          "paging": { "page": 1, "count": 2, "maxPage": 1, "itemsTotal": 2 },
+          "packages": [
+            {
+              "category": "multimedia",
+              "id": "space.nuvio.webos",
+              "title": "Nuvio (4K/8K)",
+              "shortDescription": "Official Chromium web-based Nuvio client.",
+              "variant": "4K/8K",
+              "manifest": {
+                "id": "space.nuvio.webos",
+                "version": "1.8.2",
+                "type": "web",
+                "title": "Nuvio",
+                "ipkUrl": "https://example.com/nuvio-4k.ipk"
+              }
+            },
+            {
+              "category": "game",
+              "id": "com.aurora.gamestream",
+              "title": "Aurora",
+              "manifest": {
+                "id": "com.aurora.gamestream",
+                "version": "1.0.0",
+                "type": "native",
+                "title": "Aurora",
+                "rootRequired": "optional",
+                "ipkUrl": "https://example.com/aurora.ipk"
+              }
+            }
+          ]
+        }
+        """;
+
+        var entries = WebOsCatalogService.ParseWebOsBrewJson(sampleJson, "Awesome webOS Catalog");
+        Assert.Equal(2, entries.Count);
+        Assert.Equal("Nuvio (4K/8K)", entries[0].Title);
+        Assert.Equal("4K/8K", entries[0].Variant);
+        Assert.Equal("Media", entries[0].Category);
+        Assert.Equal(RootRequirement.None, entries[0].RootRequirement);
+
+        Assert.Equal(RootRequirement.Optional, entries[1].RootRequirement);
+        Assert.True(entries[1].IsNative);
+        Assert.Equal("Gaming", entries[1].Category);
+    }
+
+    [Fact]
+    public void WebOsInstallGuards_DetectsOfficialYouTubeConflict()
+    {
+        var entry = new AppCatalogEntry
+        {
+            Id = "youtube.leanback.v4",
+            Title = "YouTube AdFree",
+            RootRequirement = RootRequirement.None
+        };
+        var tv = new WebOsDevice { ConnectionMode = WebOsConnectionMode.DevMode };
+        var installed = new List<InstalledApp>
+        {
+            new("youtube.leanback.v4", "YouTube", "1.0.0", "web", "Google", true, null, null)
+        };
+
+        var warnings = WebOsInstallGuards.Evaluate(entry, tv, installed);
+        Assert.Single(warnings);
+        Assert.Equal("youtube.leanback.v4", warnings[0].ConflictingAppIdToUninstall);
     }
 
     [Fact]

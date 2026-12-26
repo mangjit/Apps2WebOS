@@ -10,11 +10,11 @@ A **.NET 10 MAUI** Android app for installing, patching, managing, and controlli
 - **Pure-C# `.ipk` Packager & Patcher Pipeline**:
   - Built-in Unix `ar` + `tar.gz` reader/writer (no external tools or XMLDSig signing needed).
   - Supports App ID renaming, Title override, and Custom CSS/JS injection into web apps (e.g., Jellyfin tweaks).
-- **Live webOS App Catalog**:
-  - Fetches apps from `https://repo.webosbrew.org/api/apps.json` (Homebrew Channel, Jellyfin, YouTube AdFree, Moonlight, Kodi, etc.) with SHA-256 verification and local cache fallback.
-  - Supports custom GitHub Releases `.ipk` repositories and installing local `.ipk` files from Android storage.
-- **LG SSAP Remote Control**:
-  - Connects over `wss://<TV_IP>:3001` / `ws://<TV_IP>:3000` with persistent `client-key` pairing, pointer socket D-Pad/media keys, live IME text input, volume/power, and Wake-on-LAN.
+- **Live Dual-Repo webOS App Catalog (200+ Apps)**:
+  - Combines `https://repo.webosbrew.org/api/apps.json` (77 apps) and `https://tolgakurtuluss.github.io/awesome-webos/apps.json` (127 additional non-duplicate apps) with category filters, No-Root Dev Mode filter, Native/Web/Variant badges, SHA-256 verification, and pre-install conflict guards (e.g., YouTube AdFree vs official YouTube).
+  - Supports adding custom Homebrew repo `apps.json` URLs, custom GitHub Releases `.ipk` repos, and local `.ipk` files from Android storage.
+- **LG SSAP Remote Control & Magic Remote Touchpad**:
+  - Connects over `wss://<TV_IP>:3001` / `ws://<TV_IP>:3000` with persistent `client-key` pairing, Magic Remote cursor touchpad (drag + tap-to-click), D-Pad/media keys, live IME text input, volume/power, and Wake-on-LAN.
 
 ## Building
 Because `.NET 10 MAUI` Android workloads build on Linux/macOS/Windows x64/arm64 hosts (not directly inside Termux):

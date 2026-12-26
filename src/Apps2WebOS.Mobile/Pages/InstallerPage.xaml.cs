@@ -27,6 +27,7 @@ public partial class InstallerPage : ContentPage
         _catalog = catalog;
         _installer = installer;
         _engine = engine;
+        CategoryPicker.SelectedIndex = 0;
         _session.StateChanged += () => MainThread.BeginInvokeOnMainThread(RefreshTvCard);
     }
 
@@ -54,6 +55,8 @@ public partial class InstallerPage : ContentPage
             TvNameLabel.Text = tv.Name;
             TvDetailLabel.Text = tv.DisplaySubtitle;
             RenewDevModeButton.IsVisible = tv.ConnectionMode == WebOsConnectionMode.DevMode;
+            if (tv.ConnectionMode == WebOsConnectionMode.RootSsh)
+                NoRootOnlySwitch.IsToggled = false;
         }
     }
 
@@ -61,8 +64,11 @@ public partial class InstallerPage : ContentPage
     {
         try
         {
-            EmptyCatalogLabel.Text = "Loading webOS Homebrew & GitHub catalog...";
-            var list = await _catalog.LoadCatalogAsync(_session.CustomSources, _session.CachedInstalledApps);
+            EmptyCatalogLabel.Text = "Loading webOS Homebrew & Awesome webOS catalogs...";
+            var list = await _catalog.LoadCatalogAsync(
+                _session.HomebrewRepos,
+                _session.CustomSources,
+                _session.CachedInstalledApps);
             _allEntries = list.ToList();
             ApplyFilter();
         }
@@ -75,20 +81,38 @@ public partial class InstallerPage : ContentPage
     private void ApplyFilter()
     {
         var query = SearchInput.Text?.Trim() ?? string.Empty;
-        var filtered = string.IsNullOrEmpty(query)
-            ? _allEntries
-            : _allEntries.Where(e =>
+        var selectedCategory = CategoryPicker.SelectedItem as string;
+        var noRootOnly = NoRootOnlySwitch.IsToggled;
+
+        IEnumerable<AppCatalogEntry> filtered = _allEntries;
+
+        if (noRootOnly)
+            filtered = filtered.Where(e => !e.RootRequired);
+
+        if (!string.IsNullOrWhiteSpace(selectedCategory) && selectedCategory != "All Categories")
+            filtered = filtered.Where(e => string.Equals(e.Category, selectedCategory, StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrEmpty(query))
+        {
+            filtered = filtered.Where(e =>
                 e.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 e.Id.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 e.Description.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                e.Category.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+                e.Category.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                (e.Variant?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false));
+        }
 
-        CatalogCollection.ItemsSource = filtered;
-        if (filtered.Count == 0)
-            EmptyCatalogLabel.Text = "No matching webOS apps found.";
+        var items = filtered.ToList();
+        CatalogCollection.ItemsSource = items;
+        if (items.Count == 0)
+            EmptyCatalogLabel.Text = "No matching webOS apps found. Try clearing search or toggling No-Root.";
     }
 
     private void OnSearchTextChanged(object? sender, TextChangedEventArgs e) => ApplyFilter();
+
+    private void OnFilterChanged(object? sender, EventArgs e) => ApplyFilter();
+
+    private void OnNoRootToggled(object? sender, ToggledEventArgs e) => ApplyFilter();
 
     private async void OnRefreshCatalogClicked(object? sender, EventArgs e) => await LoadCatalogAsync();
 
@@ -104,14 +128,31 @@ public partial class InstallerPage : ContentPage
             return;
         }
 
-        if (entry.RootRequired && tv.ConnectionMode != WebOsConnectionMode.RootSsh)
+        // Pre-install safety & conflict guards (mirrors Apps2Samsung.Services.InstallGuards)
+        var warnings = WebOsInstallGuards.Evaluate(entry, tv, _session.CachedInstalledApps);
+        foreach (var warn in warnings)
         {
-            var proceed = await DisplayAlert(
-                "Root Recommended",
-                $"{entry.Title} indicates root access is required. Continue installing over Dev Mode anyway?",
-                "Install",
-                "Cancel");
-            if (!proceed) return;
+            if (!string.IsNullOrWhiteSpace(warn.ConflictingAppIdToUninstall))
+            {
+                var action = await DisplayAlert(
+                    warn.Title,
+                    warn.Message,
+                    "Uninstall & Install",
+                    "Cancel");
+                if (!action) return;
+
+                var rmResult = await _engine.UninstallAppAsync(tv, warn.ConflictingAppIdToUninstall);
+                if (!rmResult.Succeeded)
+                {
+                    await DisplayAlert("Conflict Uninstall Failed", rmResult.Message, "OK");
+                    return;
+                }
+            }
+            else
+            {
+                var proceed = await DisplayAlert(warn.Title, warn.Message, "Continue", "Cancel");
+                if (!proceed) return;
+            }
         }
 
         await RunInstallWithProgressAsync(progress =>
