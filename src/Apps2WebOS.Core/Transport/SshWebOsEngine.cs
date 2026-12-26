@@ -227,7 +227,7 @@ public sealed class SshWebOsEngine : IWebOsDeviceEngine
     {
         return await Task.Run(() =>
         {
-            using var conn = BuildConnectionInfo(device);
+            var conn = BuildConnectionInfo(device);
             using var client = new SshClient(conn);
             client.ConnectionInfo.Timeout = TimeSpan.FromSeconds(WebOsConstants.Defaults.SshTimeoutSeconds);
             client.Connect();
@@ -261,7 +261,7 @@ public sealed class SshWebOsEngine : IWebOsDeviceEngine
     {
         await Task.Run(() =>
         {
-            using var conn = BuildConnectionInfo(device);
+            var conn = BuildConnectionInfo(device);
             using var sftp = new SftpClient(conn);
             sftp.ConnectionInfo.Timeout = TimeSpan.FromSeconds(WebOsConstants.Defaults.SshTimeoutSeconds);
             sftp.Connect();
@@ -303,7 +303,7 @@ public sealed class SshWebOsEngine : IWebOsDeviceEngine
     {
         return await Task.Run(() =>
         {
-            using var conn = BuildConnectionInfo(device);
+            var conn = BuildConnectionInfo(device);
             using var client = new SshClient(conn);
             client.ConnectionInfo.Timeout = TimeSpan.FromSeconds(WebOsConstants.Defaults.SshTimeoutSeconds);
             client.Connect();

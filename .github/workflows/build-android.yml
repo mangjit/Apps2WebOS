@@ -40,17 +40,30 @@ jobs:
       - name: Install MAUI Android Workload
         run: dotnet workload install maui-android
 
-      - name: Publish Android APK (Release)
+      - name: Generate Release Signing Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore apps2webos.keystore \
+            -alias apps2webos \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass apps2webos -keypass apps2webos \
+            -dname "CN=Apps2WebOS, OU=Community, O=Apps2WebOS, L=NA, ST=NA, C=US"
+
+      - name: Publish Signed Android APK (Release)
         run: |
           dotnet publish src/Apps2WebOS.Mobile/Apps2WebOS.Mobile.csproj \
             -f net10.0-android \
             -c Release \
             -p:AndroidPackageFormat=apk \
-            -p:AndroidSigningKeyStore= \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$PWD/apps2webos.keystore" \
+            -p:AndroidSigningKeyAlias=apps2webos \
+            -p:AndroidSigningKeyPass=apps2webos \
+            -p:AndroidSigningStorePass=apps2webos \
             -o artifacts/android
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: Apps2WebOS-android-apk
-          path: artifacts/android/*.apk
+          path: artifacts/android/*-Signed.apk
