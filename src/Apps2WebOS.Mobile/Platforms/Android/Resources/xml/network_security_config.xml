@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+  <!-- Required for LAN TV Dev Mode Key Server (http://<TV_IP>:9991/webos_rsa) and SSDP XML descriptions -->
+  <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

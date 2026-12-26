@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Apps2WebOS.Mobile.Pages.TvSetupPage"
+             Title="TV Setup">
+
+  <ScrollView>
+    <VerticalStackLayout Padding="14" Spacing="14">
+
+      <!-- Discovery Card -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="1. Discover LG webOS TVs on Wi-Fi" FontSize="15" FontAttributes="Bold" />
+          <Button x:Name="ScanButton" Text="Scan Local Network (SSDP)" Clicked="OnScanClicked" />
+          <Label x:Name="ScanStatusLabel" Text="Make sure your phone and LG TV are on the same network." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <CollectionView x:Name="DiscoveredCollection" SelectionMode="Single" SelectionChanged="OnDiscoveredSelected" MaximumHeightRequest="180">
+            <CollectionView.ItemTemplate>
+              <DataTemplate>
+                <Border BackgroundColor="#141821" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 10" Padding="10" Margin="0,4">
+                  <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding FriendlyName}" FontAttributes="Bold" />
+                    <Label Text="{Binding IpAddress}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                  </VerticalStackLayout>
+                </Border>
+              </DataTemplate>
+            </CollectionView.ItemTemplate>
+          </CollectionView>
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- Pairing Card -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="10">
+          <Label Text="2. Pair Developer Mode or Root SSH" FontSize="15" FontAttributes="Bold" />
+          <Entry x:Name="TvNameEntry" Placeholder="TV Name (e.g. Living Room OLED)" />
+          <Entry x:Name="IpEntry" Placeholder="TV IP Address (e.g. 192.168.1.50)" Keyboard="Url" />
+
+          <Picker x:Name="ModePicker" Title="Connection Mode" SelectedIndexChanged="OnModeChanged" TextColor="{StaticResource TextPrimary}">
+            <Picker.ItemsSource>
+              <x:Array Type="{x:Type x:String}">
+                <x:String>LG Developer Mode (Port 9922 + Key Server 9991)</x:String>
+                <x:String>Rooted / Homebrew Channel SSH (Port 22)</x:String>
+              </x:Array>
+            </Picker.ItemsSource>
+          </Picker>
+
+          <Entry x:Name="PassphraseEntry" Placeholder="6-char Dev Mode Passphrase (shown on TV)" />
+          <Entry x:Name="RootPasswordEntry" Placeholder="Root SSH Password (optional for key/blank root)" IsPassword="True" IsVisible="False" />
+
+          <Button x:Name="PairButton" Text="Fetch Key &amp; Connect TV" Clicked="OnPairAndSaveClicked" />
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- Package Patching Defaults (mirrors Apps2Samsung patchers) -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="3. Optional Web App Patching (.ipk)" FontSize="15" FontAttributes="Bold" />
+          <Entry x:Name="OverrideTitleEntry" Placeholder="Override App Title (leave blank for original)" />
+          <Entry x:Name="OverrideIdEntry" Placeholder="Override App ID (leave blank for original)" />
+          <Editor x:Name="CustomCssEditor" Placeholder="Custom CSS injected into web apps (e.g. Jellyfin tweaks)..." HeightRequest="80" />
+          <Button Text="Save Patch Settings" Style="{StaticResource SecondaryButton}" Clicked="OnSavePatchOptionsClicked" />
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- Add Custom GitHub Source -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="4. Add Custom GitHub .ipk Source" FontSize="15" FontAttributes="Bold" />
+          <Entry x:Name="SourceNameEntry" Placeholder="Display Name (e.g. Jellyfin Nightly)" />
+          <Entry x:Name="SourceRepoEntry" Placeholder="GitHub owner/repo (e.g. jellyfin/jellyfin-webos)" />
+          <Button Text="Add GitHub Source" Style="{StaticResource SecondaryButton}" Clicked="OnAddSourceClicked" />
+        </VerticalStackLayout>
+      </Border>
+
+      <!-- LG Developer Mode Quick Guide -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="4">
+          <Label Text="LG Developer Mode Quick Guide" FontSize="14" FontAttributes="Bold" />
+          <Label Text="1. Install 'Developer Mode' from the LG Content Store on your TV." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <Label Text="2. Sign in with a free LG Developer account and toggle Dev Mode Status ON (TV reboots)." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <Label Text="3. Re-open Developer Mode app, toggle 'Key Server' ON, and enter the 6-character Passphrase above." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          <Label Text="4. Tip: Install 'Homebrew Channel' from the Catalog tab to manage apps directly on your TV." TextColor="{StaticResource TextSecondary}" FontSize="12" />
+        </VerticalStackLayout>
+      </Border>
+
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

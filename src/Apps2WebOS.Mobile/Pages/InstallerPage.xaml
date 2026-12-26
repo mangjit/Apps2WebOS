@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Apps2WebOS.Mobile.Pages.InstallerPage"
+             Title="Apps2WebOS">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" Padding="14" RowSpacing="12">
+
+    <!-- Active TV Status Card -->
+    <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+        <Label x:Name="TvNameLabel" Grid.Row="0" Grid.Column="0" Text="No LG TV Selected" FontSize="16" FontAttributes="Bold" />
+        <Label x:Name="TvDetailLabel" Grid.Row="1" Grid.Column="0" Text="Open TV Setup tab to discover &amp; pair your LG TV" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+        <HorizontalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Spacing="6" VerticalOptions="Center">
+          <Button x:Name="RenewDevModeButton" Text="Renew Dev" Style="{StaticResource SecondaryButton}" FontSize="12" Clicked="OnRenewDevModeClicked" />
+          <Button Text="Local .ipk" FontSize="12" Clicked="OnInstallLocalIpkClicked" />
+        </HorizontalStackLayout>
+      </Grid>
+    </Border>
+
+    <!-- Live Install Progress Banner -->
+    <Border x:Name="ProgressCard" Grid.Row="1" Style="{StaticResource CardBorderStyle}" IsVisible="False">
+      <VerticalStackLayout Spacing="6">
+        <Label x:Name="ProgressLabel" Text="Installing..." FontAttributes="Bold" FontSize="13" />
+        <ProgressBar x:Name="InstallProgressBar" Progress="0" ProgressColor="{StaticResource Accent}" />
+      </VerticalStackLayout>
+    </Border>
+
+    <!-- Search & Refresh -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+      <SearchBar x:Name="SearchInput" Grid.Column="0" Placeholder="Search webOS apps (Jellyfin, YouTube, Moonlight...)"
+                 TextColor="{StaticResource TextPrimary}" PlaceholderColor="{StaticResource TextSecondary}"
+                 BackgroundColor="{StaticResource CardBackground}" TextChanged="OnSearchTextChanged" />
+      <Button Grid.Column="1" Text="Refresh" Style="{StaticResource SecondaryButton}" Clicked="OnRefreshCatalogClicked" />
+    </Grid>
+
+    <!-- Catalog List -->
+    <CollectionView x:Name="CatalogCollection" Grid.Row="3" SelectionMode="None">
+      <CollectionView.EmptyView>
+        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Padding="24" Spacing="8">
+          <Label x:Name="EmptyCatalogLabel" Text="Loading webOS Homebrew &amp; GitHub catalog..." TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+      </CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+            <Grid ColumnDefinitions="52,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+              <Image Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" Source="{Binding IconUrl}" WidthRequest="48" HeightRequest="48" Aspect="AspectFit" VerticalOptions="Center" />
+              <Label Grid.Row="0" Grid.Column="1" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+              <Label Grid.Row="1" Grid.Column="1" Text="{Binding Description}" TextColor="{StaticResource TextSecondary}" FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
+              <HorizontalStackLayout Grid.Row="2" Grid.Column="1" Spacing="8">
+                <Label Text="{Binding Category}" TextColor="{StaticResource Accent}" FontSize="11" FontAttributes="Bold" />
+                <Label Text="{Binding Version}" TextColor="{StaticResource TextSecondary}" FontSize="11" />
+                <Label Text="{Binding ProviderName}" TextColor="{StaticResource TextSecondary}" FontSize="11" />
+              </HorizontalStackLayout>
+              <Button Grid.Row="0" Grid.RowSpan="3" Grid.Column="2" Text="{Binding StatusBadge}" FontSize="12"
+                      VerticalOptions="Center" Clicked="OnInstallCatalogAppClicked" CommandParameter="{Binding .}" />
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+
+  </Grid>
+</ContentPage>

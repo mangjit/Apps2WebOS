@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Apps2WebOS.Mobile.Pages.InstalledAppsPage"
+             Title="TV Apps">
+
+  <Grid RowDefinitions="Auto,*" Padding="14" RowSpacing="12">
+    <HorizontalStackLayout Grid.Row="0" Spacing="8">
+      <Button x:Name="RefreshButton" Text="Load Installed Apps" Clicked="OnRefreshClicked" />
+      <Button Text="Export Backup (.a2wtv)" Style="{StaticResource SecondaryButton}" Clicked="OnExportBackupClicked" />
+    </HorizontalStackLayout>
+
+    <CollectionView x:Name="InstalledCollection" Grid.Row="1" SelectionMode="None">
+      <CollectionView.EmptyView>
+        <Label x:Name="EmptyLabel" Text="Tap 'Load Installed Apps' to query your LG webOS TV via Luna."
+               TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center" HorizontalTextAlignment="Center" Padding="24" />
+      </CollectionView.EmptyView>
+      <CollectionView.ItemTemplate>
+        <DataTemplate>
+          <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
+              <Label Grid.Row="0" Grid.Column="0" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" />
+              <Label Grid.Row="1" Grid.Column="0" Text="{Binding Id}" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+              <HorizontalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                <Button Text="Launch" Style="{StaticResource SecondaryButton}" FontSize="12" Clicked="OnLaunchClicked" CommandParameter="{Binding .}" />
+                <Button Text="Remove" BackgroundColor="{StaticResource Danger}" FontSize="12" Clicked="OnRemoveClicked" CommandParameter="{Binding .}" />
+              </HorizontalStackLayout>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+  </Grid>
+</ContentPage>

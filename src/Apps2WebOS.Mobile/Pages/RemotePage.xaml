@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Apps2WebOS.Mobile.Pages.RemotePage"
+             Title="Remote">
+
+  <ScrollView>
+    <VerticalStackLayout Padding="16" Spacing="14">
+
+      <!-- Connection Card -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <VerticalStackLayout Grid.Column="0" Spacing="2">
+            <Label x:Name="RemoteStatusLabel" Text="Disconnected" FontSize="15" FontAttributes="Bold" />
+            <Label Text="LG SSAP WebSocket (ws://:3000 / wss://:3001)" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+          </VerticalStackLayout>
+          <Button x:Name="ConnectButton" Grid.Column="1" Text="Connect" Clicked="OnConnectClicked" />
+        </Grid>
+      </Border>
+
+      <!-- Power & Audio -->
+      <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+        <Button Grid.Column="0" Text="Power Off" BackgroundColor="{StaticResource Danger}" Clicked="OnPowerOffClicked" />
+        <Button Grid.Column="1" Text="Vol -" Style="{StaticResource SecondaryButton}" Clicked="OnVolDownClicked" />
+        <Button Grid.Column="2" Text="Mute" Style="{StaticResource SecondaryButton}" Clicked="OnMuteClicked" />
+        <Button Grid.Column="3" Text="Vol +" Style="{StaticResource SecondaryButton}" Clicked="OnVolUpClicked" />
+      </Grid>
+
+      <!-- D-Pad -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="10" ColumnSpacing="10" HorizontalOptions="Center" WidthRequest="260">
+          <Button Grid.Row="0" Grid.Column="1" Text="▲" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="UP" />
+          <Button Grid.Row="1" Grid.Column="0" Text="◀" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="LEFT" />
+          <Button Grid.Row="1" Grid.Column="1" Text="OK" FontSize="16" Clicked="OnKeyClicked" CommandParameter="ENTER" />
+          <Button Grid.Row="1" Grid.Column="2" Text="▶" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="RIGHT" />
+          <Button Grid.Row="2" Grid.Column="1" Text="▼" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="DOWN" />
+        </Grid>
+      </Border>
+
+      <!-- Navigation & Media -->
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+        <Button Grid.Column="0" Text="Back" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="BACK" />
+        <Button Grid.Column="1" Text="Home" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="HOME" />
+        <Button Grid.Column="2" Text="Menu" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="MENU" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+        <Button Grid.Column="0" Text="Play" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="PLAY" />
+        <Button Grid.Column="1" Text="Pause" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="PAUSE" />
+        <Button Grid.Column="2" Text="Stop" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="STOP" />
+      </Grid>
+
+      <!-- Live Keyboard Input -->
+      <Border Style="{StaticResource CardBorderStyle}">
+        <VerticalStackLayout Spacing="8">
+          <Label Text="TV Keyboard Input" FontAttributes="Bold" />
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Entry x:Name="TextInput" Grid.Column="0" Placeholder="Type text to send to TV..." />
+            <Button Grid.Column="1" Text="Send" Clicked="OnSendTextClicked" />
+            <Button Grid.Column="2" Text="Enter" Style="{StaticResource SecondaryButton}" Clicked="OnSendEnterClicked" />
+          </Grid>
+        </VerticalStackLayout>
+      </Border>
+
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>
