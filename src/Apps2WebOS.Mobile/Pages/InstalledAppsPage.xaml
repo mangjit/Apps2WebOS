@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Apps2WebOS.Core.Models;assembly=Apps2WebOS.Core"
              x:Class="Apps2WebOS.Mobile.Pages.InstalledAppsPage"
              Title="TV Apps">
 
@@ -16,7 +17,7 @@
                TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" HorizontalOptions="Center" HorizontalTextAlignment="Center" Padding="24" />
       </CollectionView.EmptyView>
       <CollectionView.ItemTemplate>
-        <DataTemplate>
+        <DataTemplate x:DataType="models:InstalledApp">
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="4">
               <Label Grid.Row="0" Grid.Column="0" Text="{Binding Title}" FontSize="15" FontAttributes="Bold" />

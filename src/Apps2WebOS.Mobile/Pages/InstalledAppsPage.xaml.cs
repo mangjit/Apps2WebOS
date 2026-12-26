@@ -30,7 +30,7 @@ public partial class InstalledAppsPage : ContentPage
         var tv = _session.ActiveDevice;
         if (tv is null || !tv.HasSshCredentials)
         {
-            await DisplayAlert("TV Not Ready", "Pair your LG TV in the TV Setup tab first.", "OK");
+            await DisplayAlertAsync("TV Not Ready", "Pair your LG TV in the TV Setup tab first.", "OK");
             return;
         }
 
@@ -46,7 +46,7 @@ public partial class InstalledAppsPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Query Failed", ex.Message, "OK");
+            await DisplayAlertAsync("Query Failed", ex.Message, "OK");
         }
         finally
         {
@@ -61,11 +61,11 @@ public partial class InstalledAppsPage : ContentPage
         {
             var ok = await _engine.LaunchAppAsync(_session.ActiveDevice, app.Id);
             if (!ok)
-                await DisplayAlert("Launch", $"TV did not confirm launch for {app.Id}.", "OK");
+                await DisplayAlertAsync("Launch", $"TV did not confirm launch for {app.Id}.", "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Launch Error", ex.Message, "OK");
+            await DisplayAlertAsync("Launch Error", ex.Message, "OK");
         }
     }
 
@@ -73,7 +73,7 @@ public partial class InstalledAppsPage : ContentPage
     {
         if (sender is not Button { CommandParameter: InstalledApp app } || _session.ActiveDevice is null) return;
 
-        var confirm = await DisplayAlert("Uninstall App", $"Remove {app.Title} ({app.Id}) from TV?", "Uninstall", "Cancel");
+        var confirm = await DisplayAlertAsync("Uninstall App", $"Remove {app.Title} ({app.Id}) from TV?", "Uninstall", "Cancel");
         if (!confirm) return;
 
         try
@@ -87,12 +87,12 @@ public partial class InstalledAppsPage : ContentPage
             }
             else
             {
-                await DisplayAlert("Uninstall Failed", result.Message, "OK");
+                await DisplayAlertAsync("Uninstall Failed", result.Message, "OK");
             }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Uninstall Error", ex.Message, "OK");
+            await DisplayAlertAsync("Uninstall Error", ex.Message, "OK");
         }
     }
 
@@ -101,7 +101,7 @@ public partial class InstalledAppsPage : ContentPage
         var tv = _session.ActiveDevice;
         if (tv is null)
         {
-            await DisplayAlert("No TV", "Select a TV first.", "OK");
+            await DisplayAlertAsync("No TV", "Select a TV first.", "OK");
             return;
         }
 

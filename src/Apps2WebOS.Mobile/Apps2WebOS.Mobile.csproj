@@ -12,15 +12,21 @@
 
     <ApplicationTitle>Apps2WebOS</ApplicationTitle>
     <ApplicationId>com.apps2webos.mobile</ApplicationId>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <AndroidPackageFormat Condition="'$(Configuration)' == 'Release'">apk</AndroidPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>
-    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#A50034" />
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#A50034" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#111318" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Preserve JSON DTOs and models under Android Release IL trimming -->
+    <TrimmerRootAssembly Include="Apps2WebOS.Core" />
+    <TrimmerRootAssembly Include="Apps2WebOS.Mobile" />
   </ItemGroup>
 
   <ItemGroup>

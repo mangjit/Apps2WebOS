@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:Apps2WebOS.Core.Models;assembly=Apps2WebOS.Core"
              x:Class="Apps2WebOS.Mobile.Pages.InstallerPage"
              Title="Apps2WebOS">
 
@@ -12,7 +13,7 @@
         <Label x:Name="TvNameLabel" Grid.Row="0" Grid.Column="0" Text="No LG TV Selected" FontSize="16" FontAttributes="Bold" />
         <Label x:Name="TvDetailLabel" Grid.Row="1" Grid.Column="0" Text="Open TV Setup tab to discover &amp; pair your LG TV" TextColor="{StaticResource TextSecondary}" FontSize="12" />
         <HorizontalStackLayout Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" Spacing="6" VerticalOptions="Center">
-          <Button x:Name="RenewDevModeButton" Text="Renew Dev" Style="{StaticResource SecondaryButton}" FontSize="12" Clicked="OnRenewDevModeClicked" />
+          <Button x:Name="RenewDevModeButton" Text="Renew Dev" Style="{StaticResource SecondaryButton}" FontSize="12" Clicked="OnRenewDevModeClicked" IsVisible="False" />
           <Button Text="Local .ipk" FontSize="12" Clicked="OnInstallLocalIpkClicked" />
         </HorizontalStackLayout>
       </Grid>
@@ -55,7 +56,7 @@
       </Picker>
       <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
         <Label Text="No-Root" TextColor="{StaticResource TextSecondary}" FontSize="12" VerticalOptions="Center" />
-        <Switch x:Name="NoRootOnlySwitch" IsToggled="True" OnColor="{StaticResource Primary}" Toggled="OnNoRootToggled" />
+        <Switch x:Name="NoRootOnlySwitch" OnColor="{StaticResource Primary}" Toggled="OnNoRootToggled" />
       </HorizontalStackLayout>
     </Grid>
 
@@ -67,7 +68,7 @@
         </VerticalStackLayout>
       </CollectionView.EmptyView>
       <CollectionView.ItemTemplate>
-        <DataTemplate>
+        <DataTemplate x:DataType="models:AppCatalogEntry">
           <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
             <Grid ColumnDefinitions="52,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="3">
               <Image Grid.Row="0" Grid.RowSpan="4" Grid.Column="0" Source="{Binding IconUrl}" WidthRequest="48" HeightRequest="48" Aspect="AspectFit" VerticalOptions="Center" />

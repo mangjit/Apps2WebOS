@@ -15,6 +15,7 @@ public partial class InstallerPage : ContentPage
 
     private List<AppCatalogEntry> _allEntries = [];
     private bool _isBusy;
+    private bool _initialized;
 
     public InstallerPage(
         MobileSessionState session,
@@ -28,21 +29,32 @@ public partial class InstallerPage : ContentPage
         _installer = installer;
         _engine = engine;
         CategoryPicker.SelectedIndex = 0;
+        NoRootOnlySwitch.IsToggled = true;
+        _initialized = true;
         _session.StateChanged += () => MainThread.BeginInvokeOnMainThread(RefreshTvCard);
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _session.EnsureLoadedAsync();
-        RefreshTvCard();
+        try
+        {
+            await _session.EnsureLoadedAsync();
+            RefreshTvCard();
 
-        if (_allEntries.Count == 0)
-            await LoadCatalogAsync();
+            if (_allEntries.Count == 0)
+                await LoadCatalogAsync();
+        }
+        catch (Exception ex)
+        {
+            EmptyCatalogLabel.Text = $"Startup error: {ex.Message}";
+        }
     }
 
     private void RefreshTvCard()
     {
+        if (!_initialized) return;
+
         var tv = _session.ActiveDevice;
         if (tv is null)
         {
@@ -80,6 +92,9 @@ public partial class InstallerPage : ContentPage
 
     private void ApplyFilter()
     {
+        if (!_initialized || CatalogCollection is null || EmptyCatalogLabel is null)
+            return;
+
         var query = SearchInput.Text?.Trim() ?? string.Empty;
         var selectedCategory = CategoryPicker.SelectedItem as string;
         var noRootOnly = NoRootOnlySwitch.IsToggled;
@@ -104,7 +119,7 @@ public partial class InstallerPage : ContentPage
 
         var items = filtered.ToList();
         CatalogCollection.ItemsSource = items;
-        if (items.Count == 0)
+        if (items.Count == 0 && _allEntries.Count > 0)
             EmptyCatalogLabel.Text = "No matching webOS apps found. Try clearing search or toggling No-Root.";
     }
 
@@ -124,17 +139,16 @@ public partial class InstallerPage : ContentPage
         var tv = _session.ActiveDevice;
         if (tv is null || !tv.HasSshCredentials)
         {
-            await DisplayAlert("TV Not Ready", "Please discover and pair your LG webOS TV in the TV Setup tab first.", "OK");
+            await DisplayAlertAsync("TV Not Ready", "Please discover and pair your LG webOS TV in the TV Setup tab first.", "OK");
             return;
         }
 
-        // Pre-install safety & conflict guards (mirrors Apps2Samsung.Services.InstallGuards)
         var warnings = WebOsInstallGuards.Evaluate(entry, tv, _session.CachedInstalledApps);
         foreach (var warn in warnings)
         {
             if (!string.IsNullOrWhiteSpace(warn.ConflictingAppIdToUninstall))
             {
-                var action = await DisplayAlert(
+                var action = await DisplayAlertAsync(
                     warn.Title,
                     warn.Message,
                     "Uninstall & Install",
@@ -144,13 +158,13 @@ public partial class InstallerPage : ContentPage
                 var rmResult = await _engine.UninstallAppAsync(tv, warn.ConflictingAppIdToUninstall);
                 if (!rmResult.Succeeded)
                 {
-                    await DisplayAlert("Conflict Uninstall Failed", rmResult.Message, "OK");
+                    await DisplayAlertAsync("Conflict Uninstall Failed", rmResult.Message, "OK");
                     return;
                 }
             }
             else
             {
-                var proceed = await DisplayAlert(warn.Title, warn.Message, "Continue", "Cancel");
+                var proceed = await DisplayAlertAsync(warn.Title, warn.Message, "Continue", "Cancel");
                 if (!proceed) return;
             }
         }
@@ -166,7 +180,7 @@ public partial class InstallerPage : ContentPage
         var tv = _session.ActiveDevice;
         if (tv is null || !tv.HasSshCredentials)
         {
-            await DisplayAlert("TV Not Ready", "Please pair your LG webOS TV in the TV Setup tab first.", "OK");
+            await DisplayAlertAsync("TV Not Ready", "Please pair your LG webOS TV in the TV Setup tab first.", "OK");
             return;
         }
 
@@ -196,7 +210,7 @@ public partial class InstallerPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("File Picker Error", ex.Message, "OK");
+            await DisplayAlertAsync("File Picker Error", ex.Message, "OK");
         }
     }
 
@@ -211,17 +225,17 @@ public partial class InstallerPage : ContentPage
             var status = await _engine.RenewDevModeSessionAsync(tv);
             if (!string.IsNullOrWhiteSpace(status.ErrorMessage))
             {
-                await DisplayAlert("Renewal Notice", status.ErrorMessage, "OK");
+                await DisplayAlertAsync("Renewal Notice", status.ErrorMessage, "OK");
             }
             else
             {
                 var rem = status.RemainingTime is { } ts ? $" Remaining: {(int)ts.TotalHours}h {ts.Minutes}m." : string.Empty;
-                await DisplayAlert("Dev Mode Renewed", $"Successfully reset LG Developer Mode timer!{rem}", "OK");
+                await DisplayAlertAsync("Dev Mode Renewed", $"Successfully reset LG Developer Mode timer!{rem}", "OK");
             }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Renewal Failed", ex.Message, "OK");
+            await DisplayAlertAsync("Renewal Failed", ex.Message, "OK");
         }
         finally
         {
@@ -247,16 +261,16 @@ public partial class InstallerPage : ContentPage
             var result = await action(progress);
             if (result.Succeeded)
             {
-                await DisplayAlert("Installed", $"{result.AppId} installed on {_session.ActiveDevice?.Name}.", "OK");
+                await DisplayAlertAsync("Installed", $"{result.AppId} installed on {_session.ActiveDevice?.Name}.", "OK");
             }
             else
             {
-                await DisplayAlert("Install Failed", result.Message, "OK");
+                await DisplayAlertAsync("Install Failed", result.Message, "OK");
             }
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Install Error", ex.Message, "OK");
+            await DisplayAlertAsync("Install Error", ex.Message, "OK");
         }
         finally
         {

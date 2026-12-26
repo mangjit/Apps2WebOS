@@ -44,6 +44,7 @@ public partial class TvSetupPage : ContentPage
 
     private void OnModeChanged(object? sender, EventArgs e)
     {
+        if (PassphraseEntry is null || RootPasswordEntry is null || PairButton is null) return;
         var isRoot = ModePicker.SelectedIndex == 1;
         PassphraseEntry.IsVisible = !isRoot;
         RootPasswordEntry.IsVisible = isRoot;
@@ -84,7 +85,7 @@ public partial class TvSetupPage : ContentPage
         var ip = IpEntry.Text?.Trim();
         if (string.IsNullOrWhiteSpace(ip))
         {
-            await DisplayAlert("Missing IP", "Enter your LG TV's IP address.", "OK");
+            await DisplayAlertAsync("Missing IP", "Enter your LG TV's IP address.", "OK");
             return;
         }
 
@@ -107,7 +108,7 @@ public partial class TvSetupPage : ContentPage
                 var passphrase = PassphraseEntry.Text?.Trim() ?? string.Empty;
                 if (string.IsNullOrWhiteSpace(passphrase))
                 {
-                    await DisplayAlert("Missing Passphrase", "Enter the 6-character passphrase shown in the LG Developer Mode app.", "OK");
+                    await DisplayAlertAsync("Missing Passphrase", "Enter the 6-character passphrase shown in the LG Developer Mode app.", "OK");
                     return;
                 }
 
@@ -122,7 +123,7 @@ public partial class TvSetupPage : ContentPage
             var ok = await _engine.TestConnectionAsync(device);
             if (!ok)
             {
-                await DisplayAlert("Connection Failed", "SSH handshake succeeded but test command failed.", "OK");
+                await DisplayAlertAsync("Connection Failed", "SSH handshake succeeded but test command failed.", "OK");
                 return;
             }
 
@@ -138,14 +139,14 @@ public partial class TvSetupPage : ContentPage
             device.LastConnectedUtc = DateTimeOffset.UtcNow;
             await _session.UpsertAndSelectDeviceAsync(device);
 
-            await DisplayAlert(
+            await DisplayAlertAsync(
                 "TV Connected",
                 $"Paired with {device.Name} ({device.ModelName ?? device.IpAddress}) via {(isRoot ? "Root SSH" : "LG Developer Mode")}.",
                 "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Pairing Failed", ex.Message, "OK");
+            await DisplayAlertAsync("Pairing Failed", ex.Message, "OK");
         }
         finally
         {
@@ -158,7 +159,7 @@ public partial class TvSetupPage : ContentPage
         _session.DefaultPatchOptions.OverrideTitle = string.IsNullOrWhiteSpace(OverrideTitleEntry.Text) ? null : OverrideTitleEntry.Text.Trim();
         _session.DefaultPatchOptions.OverrideAppId = string.IsNullOrWhiteSpace(OverrideIdEntry.Text) ? null : OverrideIdEntry.Text.Trim();
         _session.DefaultPatchOptions.CustomCss = string.IsNullOrWhiteSpace(CustomCssEditor.Text) ? null : CustomCssEditor.Text;
-        await DisplayAlert("Saved", "Patch options will be applied to future .ipk installations.", "OK");
+        await DisplayAlertAsync("Saved", "Patch options will be applied to future .ipk installations.", "OK");
     }
 
     private async void OnAddRepoClicked(object? sender, EventArgs e)
@@ -166,7 +167,7 @@ public partial class TvSetupPage : ContentPage
         var url = RepoUrlEntry.Text?.Trim();
         if (string.IsNullOrWhiteSpace(url) || !Uri.TryCreate(url, UriKind.Absolute, out _))
         {
-            await DisplayAlert("Invalid URL", "Enter a valid Homebrew repo URL (e.g. https://.../apps.json).", "OK");
+            await DisplayAlertAsync("Invalid URL", "Enter a valid Homebrew repo URL (e.g. https://.../apps.json).", "OK");
             return;
         }
 
@@ -179,7 +180,7 @@ public partial class TvSetupPage : ContentPage
 
         RepoNameEntry.Text = string.Empty;
         RepoUrlEntry.Text = string.Empty;
-        await DisplayAlert("Repo Added", "Tap Refresh on the Catalog tab to load apps from this repository.", "OK");
+        await DisplayAlertAsync("Repo Added", "Tap Refresh on the Catalog tab to load apps from this repository.", "OK");
     }
 
     private async void OnAddSourceClicked(object? sender, EventArgs e)
@@ -187,7 +188,7 @@ public partial class TvSetupPage : ContentPage
         var repo = SourceRepoEntry.Text?.Trim();
         if (string.IsNullOrWhiteSpace(repo) || !repo.Contains('/'))
         {
-            await DisplayAlert("Invalid Repo", "Enter a GitHub repository in 'owner/repo' format.", "OK");
+            await DisplayAlertAsync("Invalid Repo", "Enter a GitHub repository in 'owner/repo' format.", "OK");
             return;
         }
 
@@ -199,6 +200,6 @@ public partial class TvSetupPage : ContentPage
 
         SourceNameEntry.Text = string.Empty;
         SourceRepoEntry.Text = string.Empty;
-        await DisplayAlert("Source Added", $"Added {repo}. Tap Refresh on the Catalog tab to load its .ipk releases.", "OK");
+        await DisplayAlertAsync("Source Added", $"Added {repo}. Tap Refresh on the Catalog tab to load its .ipk releases.", "OK");
     }
 }

@@ -53,7 +53,7 @@ public partial class RemotePage : ContentPage
         var tv = _session.ActiveDevice;
         if (tv is null)
         {
-            await DisplayAlert("No TV Selected", "Add or discover your LG TV in the TV Setup tab first.", "OK");
+            await DisplayAlertAsync("No TV Selected", "Add or discover your LG TV in the TV Setup tab first.", "OK");
             return;
         }
 
@@ -68,7 +68,7 @@ public partial class RemotePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("SSAP Connection Failed", ex.Message, "OK");
+            await DisplayAlertAsync("SSAP Connection Failed", ex.Message, "OK");
         }
         finally
         {
@@ -97,7 +97,7 @@ public partial class RemotePage : ContentPage
 
     private async void OnPowerOffClicked(object? sender, EventArgs e)
     {
-        if (await DisplayAlert("Power Off", "Turn off your LG TV?", "Turn Off", "Cancel"))
+        if (await DisplayAlertAsync("Power Off", "Turn off your LG TV?", "Turn Off", "Cancel"))
             await RunRemoteCommandAsync(() => _remote.TurnOffAsync());
     }
 
@@ -145,7 +145,7 @@ public partial class RemotePage : ContentPage
     {
         if (!_remote.IsConnected)
         {
-            await DisplayAlert("Not Connected", "Tap Connect first to pair with your LG TV.", "OK");
+            await DisplayAlertAsync("Not Connected", "Tap Connect first to pair with your LG TV.", "OK");
             return;
         }
 
@@ -155,7 +155,7 @@ public partial class RemotePage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Remote Error", ex.Message, "OK");
+            await DisplayAlertAsync("Remote Error", ex.Message, "OK");
             UpdateStatus();
         }
     }
