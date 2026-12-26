@@ -4,10 +4,63 @@
              x:Class="Apps2WebOS.Mobile.App">
   <Application.Resources>
     <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
-        <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
-      </ResourceDictionary.MergedDictionaries>
+      <!-- Colors -->
+      <Color x:Key="Primary">#D61C4E</Color>
+      <Color x:Key="PrimaryDark">#A50034</Color>
+      <Color x:Key="Accent">#FF4D79</Color>
+      <Color x:Key="PageBackground">#111318</Color>
+      <Color x:Key="CardBackground">#1B1F28</Color>
+      <Color x:Key="CardBorder">#2A303E</Color>
+      <Color x:Key="TextPrimary">#F4F6FA</Color>
+      <Color x:Key="TextSecondary">#9AA3B5</Color>
+      <Color x:Key="Success">#22C55E</Color>
+      <Color x:Key="Warning">#F59E0B</Color>
+      <Color x:Key="Danger">#EF4444</Color>
+
+      <!-- Global Element Styles -->
+      <Style TargetType="ContentPage" ApplyToDerivedTypes="True">
+        <Setter Property="BackgroundColor" Value="{StaticResource PageBackground}" />
+      </Style>
+
+      <Style TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontSize" Value="14" />
+      </Style>
+
+      <Style TargetType="Entry">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="#141821" />
+      </Style>
+
+      <Style TargetType="Editor">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource TextSecondary}" />
+        <Setter Property="BackgroundColor" Value="#141821" />
+      </Style>
+
+      <Style TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+        <Setter Property="TextColor" Value="White" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="Padding" Value="14,10" />
+      </Style>
+
+      <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="#262C3A" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,10" />
+      </Style>
+
+      <!-- Note: StrokeShape is intentionally NOT in a shared Style (IShape is a BindableObject that cannot be shared across Borders) -->
+      <Style x:Key="CardBorderStyle" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource CardBackground}" />
+        <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Padding" Value="14" />
+      </Style>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

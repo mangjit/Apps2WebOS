@@ -2,29 +2,54 @@ namespace Apps2WebOS.Mobile;
 
 public partial class App : Application
 {
-    private readonly AppShell _shell;
+    private readonly IServiceProvider _services;
 
-    public App(AppShell shell)
+    public App(IServiceProvider services)
     {
         InitializeComponent();
         UserAppTheme = AppTheme.Dark;
-        _shell = shell;
-
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-            TryWriteCrashLog(e.ExceptionObject?.ToString() ?? "Unknown unhandled exception");
-        TaskScheduler.UnobservedTaskException += (_, e) =>
-            TryWriteCrashLog(e.Exception.ToString());
+        _services = services;
     }
 
-    protected override Window CreateWindow(IActivationState? activationState) => new(_shell);
-
-    private static void TryWriteCrashLog(string text)
+    protected override Window CreateWindow(IActivationState? activationState)
     {
         try
         {
-            var path = Path.Combine(FileSystem.AppDataDirectory, "last-crash.txt");
-            File.WriteAllText(path, $"{DateTimeOffset.UtcNow:O}\n{text}\n");
+            var shell = _services.GetRequiredService<AppShell>();
+            return new Window(shell);
         }
-        catch { }
+        catch (Exception ex)
+        {
+            return new Window(BuildFallbackErrorPage(ex));
+        }
+    }
+
+    private static ContentPage BuildFallbackErrorPage(Exception ex)
+    {
+        var details = ex.ToString();
+        var copyBtn = new Button { Text = "Copy Error Details" };
+        copyBtn.Clicked += async (_, _) =>
+        {
+            try { await Clipboard.Default.SetTextAsync(details); } catch { }
+        };
+
+        return new ContentPage
+        {
+            BackgroundColor = Color.FromArgb("#111318"),
+            Content = new ScrollView
+            {
+                Content = new VerticalStackLayout
+                {
+                    Padding = 20,
+                    Spacing = 12,
+                    Children =
+                    {
+                        new Label { Text = "Apps2WebOS Startup Diagnostics", FontSize = 18, FontAttributes = FontAttributes.Bold, TextColor = Colors.White },
+                        copyBtn,
+                        new Label { Text = details, FontSize = 11, TextColor = Color.FromArgb("#FF8888") }
+                    }
+                }
+            }
+        };
     }
 }

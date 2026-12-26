@@ -8,7 +8,7 @@
     <VerticalStackLayout Padding="16" Spacing="14">
 
       <!-- Connection Card -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
           <VerticalStackLayout Grid.Column="0" Spacing="2">
             <Label x:Name="RemoteStatusLabel" Text="Disconnected" FontSize="15" FontAttributes="Bold" />
@@ -27,7 +27,7 @@
       </Grid>
 
       <!-- D-Pad -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,*,*" RowSpacing="10" ColumnSpacing="10" HorizontalOptions="Center" WidthRequest="260">
           <Button Grid.Row="0" Grid.Column="1" Text="▲" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="UP" />
           <Button Grid.Row="1" Grid.Column="0" Text="◀" FontSize="20" Style="{StaticResource SecondaryButton}" Clicked="OnKeyClicked" CommandParameter="LEFT" />
@@ -51,7 +51,7 @@
       </Grid>
 
       <!-- Magic Remote Touchpad -->
-      <Border Style="{StaticResource CardBorderStyle}" HeightRequest="130">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14" HeightRequest="130">
         <Border.GestureRecognizers>
           <PanGestureRecognizer PanUpdated="OnTouchpadPanUpdated" />
           <TapGestureRecognizer Tapped="OnTouchpadTapped" />
@@ -63,7 +63,7 @@
       </Border>
 
       <!-- Live Keyboard Input -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="8">
           <Label Text="TV Keyboard Input" FontAttributes="Bold" />
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">

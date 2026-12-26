@@ -9,7 +9,7 @@
     <VerticalStackLayout Padding="14" Spacing="14">
 
       <!-- Discovery Card -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="10">
           <Label Text="1. Discover LG webOS TVs on Wi-Fi" FontSize="15" FontAttributes="Bold" />
           <Button x:Name="ScanButton" Text="Scan Local Network (SSDP)" Clicked="OnScanClicked" />
@@ -30,7 +30,7 @@
       </Border>
 
       <!-- Pairing Card -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="10">
           <Label Text="2. Pair Developer Mode or Root SSH" FontSize="15" FontAttributes="Bold" />
           <Entry x:Name="TvNameEntry" Placeholder="TV Name (e.g. Living Room OLED)" />
@@ -53,7 +53,7 @@
       </Border>
 
       <!-- Package Patching Defaults (mirrors Apps2Samsung patchers) -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="8">
           <Label Text="3. Optional Web App Patching (.ipk)" FontSize="15" FontAttributes="Bold" />
           <Entry x:Name="OverrideTitleEntry" Placeholder="Override App Title (leave blank for original)" />
@@ -64,7 +64,7 @@
       </Border>
 
       <!-- Add Custom Homebrew Repo URL -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="8">
           <Label Text="4. Add Custom Homebrew Repo (apps.json)" FontSize="15" FontAttributes="Bold" />
           <Label Text="Built-in: webOS Homebrew Repo + Awesome webOS (200+ apps)." TextColor="{StaticResource TextSecondary}" FontSize="12" />
@@ -75,7 +75,7 @@
       </Border>
 
       <!-- Add Custom GitHub Source -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="8">
           <Label Text="5. Add Custom GitHub .ipk Source" FontSize="15" FontAttributes="Bold" />
           <Entry x:Name="SourceNameEntry" Placeholder="Display Name (e.g. Jellyfin Nightly)" />
@@ -85,7 +85,7 @@
       </Border>
 
       <!-- LG Developer Mode Quick Guide -->
-      <Border Style="{StaticResource CardBorderStyle}">
+      <Border Style="{StaticResource CardBorderStyle}" StrokeShape="RoundRectangle 14">
         <VerticalStackLayout Spacing="4">
           <Label Text="LG Developer Mode Quick Guide (No Root Required!)" FontSize="14" FontAttributes="Bold" />
           <Label Text="1. Install 'Developer Mode' from the LG Content Store on your TV." TextColor="{StaticResource TextSecondary}" FontSize="12" />
